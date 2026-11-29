@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>팀파워 레크레이션 v28 — 3화면 분리 에디션</title>
+<title>팀파워 레크레이션 v29 — 3화면 분리 에디션</title>
 <style>
   :root {
     --bg: #070b18;
@@ -1291,7 +1291,7 @@
 
 <!-- ==================== LANDING (3-SCREEN ENTRY) ==================== -->
 <section id="viewLanding" class="landing">
-  <span class="badge">✨ ON AIR · POSCO TEAM POWER v28</span>
+  <span class="badge">✨ ON AIR · POSCO TEAM POWER v29</span>
   <h1>🏆 팀파워 레크레이션</h1>
   <p>전체화면(공유용) · 사회자 리모컨(비밀번호 보호) · 참여자 모바일 3화면 완전 분리!</p>
   <div class="landing-grid" style="max-width:960px;">
@@ -2088,6 +2088,10 @@ let facesList = [];
 let facesMap = {};
 let pingInterval = null;
 let stop777Raf = null;
+let serverClockOffset = 0;
+let dispStopSessionId = null;
+let dispStopLocalStart = 0;
+let pStopSessionId = null;
 let hostQuizIdx = 0;
 let hostBalanceIdx = 0;
 let hostBalanceMode = "majority";
@@ -2206,8 +2210,7 @@ function updateDisplayCountdown(gs) {
     if (countdownRaf) { cancelAnimationFrame(countdownRaf); countdownRaf = null; }
     return;
   }
-  const offset = gs.server_now ? (Date.now()/1000 - gs.server_now) : 0;
-  const localEnd = gs.countdown_end_ts + offset;
+  const localEnd = gs.countdown_end_ts + serverClockOffset;
   const tick = () => {
     const rem = localEnd - Date.now()/1000;
     if (rem <= 0 || !appState || appState.game_state.phase !== "open") {
@@ -2654,6 +2657,9 @@ function connectWS(onOpenCb) {
       return;
     }
     if (msg.type === "state") {
+      if (msg.server_now) {
+        serverClockOffset = Date.now() / 1000 - msg.server_now;
+      }
       appState = msg;
       roomCode = msg.room;
       if (Array.isArray(msg.faces)) {
@@ -3058,24 +3064,28 @@ function renderDispStop777(st) {
   cancelAnimationFrame(stop777Raf);
 
   if (gs.phase === "ready") {
+    dispStopSessionId = null;
     timerEl.textContent = "7.77"; timerEl.classList.remove("blind-pulse");
     statusEl.textContent = "⏱️ 3초 뒤 숫자가 가려집니다! 정확히 7.77초에 STOP을 누르세요!";
     revStage.innerHTML = "";
   } else if (gs.phase === "running") {
     revStage.innerHTML = "";
-    const offset = gs.server_now ? (Date.now()/1000 - gs.server_now) : 0;
-    const localStart = gs.start_ts + offset;
+    if (dispStopSessionId !== gs.start_ts) {
+      dispStopSessionId = gs.start_ts;
+      dispStopLocalStart = gs.start_ts + serverClockOffset;
+    }
     const tick = () => {
-      const diff = Date.now()/1000 - localStart;
-      if (diff < 0) timerEl.textContent = `준비 ${Math.ceil(-diff)}`;
-      else if (diff < 3.0) timerEl.textContent = diff.toFixed(2);
+      const diff = Date.now()/1000 - dispStopLocalStart;
+      if (diff < 0) { timerEl.textContent = `준비 ${Math.ceil(-diff)}`; timerEl.classList.remove("blind-pulse"); }
+      else if (diff < 3.0) { timerEl.textContent = diff.toFixed(2); timerEl.classList.remove("blind-pulse"); }
       else { timerEl.textContent = "?.??"; timerEl.classList.add("blind-pulse"); }
       if (appState && appState.current_game === "stop777" && appState.game_state.phase === "running") stop777Raf = requestAnimationFrame(tick);
     };
     tick();
     const stoppedIds = Object.keys(gs.results || {});
-    statusEl.innerHTML = `🔥 게임 진행 중! 스탑 완료: <b>${stoppedIds.length} / ${st.players.length}명</b>`;
+    statusEl.innerHTML = `🔥 게임 진행 중! 스탑 완료: <b>${stoppedIds.length} / ${st.players.length}명</b> (전원 스탑 시 자동 종료!)`;
   } else if (gs.phase === "reveal") {
+    dispStopSessionId = null;
     const ordered = gs.ordered || [];
     const shown = ordered.slice(0, gs.revealed_count || 0);
     timerEl.textContent = "🎯 7.77"; timerEl.classList.remove("blind-pulse");
@@ -3661,8 +3671,7 @@ function loopDispRhythmCanvas() {
   // Tempo phase calculation
   let bpm = 105, lvText = "🎵 대기 중", accentColor = "#38bdf8";
   if (isRunning && gs.start_ts) {
-    const offset = gs.server_now ? (tSec - gs.server_now) : 0;
-    const elapsed = tSec - (gs.start_ts + offset);
+    const elapsed = tSec - (gs.start_ts + serverClockOffset);
     if (elapsed < 0) { lvText = `⏳ 카운트다운 ${Math.ceil(-elapsed)}`; bpm = 90; }
     else if (elapsed < 10) { lvText = "LV.1 워밍업 🎵"; bpm = 115; accentColor = "#38bdf8"; }
     else if (elapsed < 20) { lvText = "LV.2 리듬업 ⚡"; bpm = 135; accentColor = "#10b981"; }
@@ -4124,8 +4133,8 @@ function renderMc(st) {
       btnsEl.innerHTML = `<button class="btn btn-green btn-next-pulse" onclick="sendWS({type:'stop777_start'})">▶ 1단계: 7.77초 시작</button>`;
     } else if (gs.phase === "running") {
       const cnt = Object.keys(gs.results || {}).length;
-      telEl.innerHTML = `<b>2단계 / 3</b> · 진행 중! 스탑 완료: <b style="color:var(--gold);">${cnt} / ${players.length}명</b>`;
-      btnsEl.innerHTML = `<button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'stop777_finish'})">🏁 2단계: 마감 & 역순 공개</button>`;
+      telEl.innerHTML = `<b>2단계 / 3</b> · 진행 중! 스탑 완료: <b style="color:var(--gold);">${cnt} / ${players.length}명</b> <span style="font-size:12px; color:#6ee7b7;">(전원 스탑 시 자동 종료!)</span>`;
+      btnsEl.innerHTML = `<button class="btn btn-amber" onclick="sendWS({type:'stop777_finish'})">🏁 조기 마감 & 역순 공개</button>`;
     } else {
       const total = (gs.ordered || []).length;
       const rev = gs.revealed_count || 0;
@@ -4545,21 +4554,23 @@ function renderPlayerStop777(st) {
   cancelAnimationFrame(stop777Raf);
 
   if (gs.phase === "ready") {
-    pStopSubmitted = false; timerEl.textContent = "7.77"; timerEl.classList.remove("blind-pulse"); btn.disabled = true;
+    pStopSessionId = null; pStopSubmitted = false; timerEl.textContent = "7.77"; timerEl.classList.remove("blind-pulse"); btn.disabled = true;
     msg.textContent = "사회자가 시작을 누르면 카운트다운이 시작됩니다!";
     hud.classList.add("hidden");
   } else if (gs.phase === "running") {
     const doneCnt = Object.keys(gs.results || {}).length;
     hud.classList.remove("hidden");
-    hud.innerHTML = `<div class="live-pill"><span class="live-dot"></span> 실시간 스탑 완료: <b>${doneCnt} / ${st.players.length}명</b></div>`;
+    hud.innerHTML = `<div class="live-pill"><span class="live-dot"></span> 실시간 스탑 완료: <b>${doneCnt} / ${st.players.length}명</b> (전원 스탑 시 자동 종료)</div>`;
 
     if (gs.results && gs.results[myPlayerId]) {
       pStopSubmitted = true; btn.disabled = true; timerEl.textContent = "🔒";
       msg.textContent = "기록 제출 완료! 다른 참여자들이 멈추길 기다리는 중..."; return;
     }
-    pStopSubmitted = false;
-    const offset = gs.server_now ? (Date.now()/1000 - gs.server_now) : 0;
-    pStopLocalStart = gs.start_ts + offset;
+    if (pStopSessionId !== gs.start_ts) {
+      pStopSessionId = gs.start_ts;
+      pStopSubmitted = false;
+      pStopLocalStart = gs.start_ts + serverClockOffset;
+    }
     const tick = () => {
       const diff = Date.now()/1000 - pStopLocalStart;
       if (diff < 0) { btn.disabled = true; timerEl.textContent = `준비 ${Math.ceil(-diff)}`; msg.textContent = "곧 시작합니다!"; }
@@ -4572,6 +4583,7 @@ function renderPlayerStop777(st) {
     };
     tick();
   } else if (gs.phase === "reveal") {
+    pStopSessionId = null;
     btn.disabled = true;
     const myItem = (gs.ordered || []).find(x => x.id === myPlayerId);
     timerEl.textContent = myItem && !myItem.dnf ? myItem.time.toFixed(2) + "초" : "마감";
@@ -4693,8 +4705,7 @@ function renderPlayerRhythm(st) {
   if (gs.phase === "running") {
     if (rhythmSessionId !== gs.start_ts) {
       rhythmSessionId = gs.start_ts;
-      const offset = gs.server_now ? (Date.now()/1000 - gs.server_now) : 0;
-      rhythmStartLocal = gs.start_ts + offset;
+      rhythmStartLocal = gs.start_ts + serverClockOffset;
       rhythmNotes = buildRhythmChart();
       rhythmScore = 0; rhythmCombo = 0; rhythmPerfect = 0;
       rhythmRunning = true; rhythmLoop();
@@ -5439,8 +5450,7 @@ function renderDispDinnerCam(st) {
   // Handle 5-sec Mission Countdown on TV
   if (gs.countdown_end_ts && gs.countdown_end_ts !== lastCamCountdownEndTs) {
     lastCamCountdownEndTs = gs.countdown_end_ts;
-    const offset = gs.server_now ? (Date.now() / 1000 - gs.server_now) : 0;
-    const localEnd = gs.countdown_end_ts + offset;
+    const localEnd = gs.countdown_end_ts + serverClockOffset;
     const layer = document.getElementById("dispCamCountdownLayer");
     const numEl = document.getElementById("dispCamCountdownNum");
     const lblEl = document.getElementById("dispCamCountdownLabel");

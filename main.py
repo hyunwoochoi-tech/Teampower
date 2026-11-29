@@ -11,7 +11,7 @@ import qrcode.image.svg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.responses import HTMLResponse, Response
 
-app = FastAPI(title="Team Power Recreation Server v28")
+app = FastAPI(title="Team Power Recreation Server v29")
 
 MC_PIN = "5401"
 
@@ -124,9 +124,9 @@ DEFAULT_CARD_QUIZZES = {
         "exp": "조원우 과장님의 전 소속은 화성부가 아니라 '후판부'입니다! 🏭✨"
     },
     "황석희": {
-        "q": "황석희 차장님의 주먹 너비는 10cm 이상이다.",
-        "a": "O",
-        "exp": "황석희 차장님은 우리 부서의 전설적인 '왕주먹 랄프'십니다! 차장님 밑으로는 다들 까불지 말고 조용히 지내도록 합시다! 👊💥"
+        "q": "황석희 차장님의 주먹 너비는 20cm 이상이다.",
+        "a": "X",
+        "exp": "정답은 X! 황석희 차장님의 주먹 너비는 20cm는 아니지만 무려 10cm에 달하는 우리 부서의 전설적인 '왕주먹 랄프'십니다! 차장님 밑으로는 다들 까불지 말고 조용히 지내도록 합시다! 👊💥"
     },
     "곽동원": {
         "q": "곽동원 리더님의 별명은 '동원참치'이다.",
@@ -222,16 +222,16 @@ DEFAULT_BALANCES = [
 ]
 
 DEFAULT_CHOSUNGS = [
-    {"c": "ㅋㅌ", "a": ["칼퇴", "카톡"], "display": "칼퇴", "hint": "직장인이 하루 중 가장 기다리는 순간!"},
-    {"c": "ㅂㅇㅋㄷ", "a": ["법인카드", "법카"], "display": "법인카드", "hint": "회식할 때 팀장님 지갑에서 나오는 마법의 카드"},
-    {"c": "ㅇㄱㅇㅈ", "a": ["야근요정", "야근인정"], "display": "야근요정", "hint": "퇴근 안 하고 사무실 불 켜고 있는 사람"},
-    {"c": "ㅇㅇㅂ", "a": ["월요병"], "display": "월요병", "hint": "일요일 저녁 8시부터 슬슬 찾아오는 불치병"},
-    {"c": "ㅍㅅㅋ", "a": ["포스코"], "display": "포스코", "hint": "우리가 다니는 자랑스러운 회사!"},
-    {"c": "ㅇㄱㅂ", "a": ["월급봉투", "야근비", "월급"], "display": "야근비", "hint": "밤늦게까지 일하면 나오는 달콤한 수당 (3글자)"},
-    {"c": "ㅈㅅㅁㄴ", "a": ["점심메뉴"], "display": "점심메뉴", "hint": "매일 오전 11시 30분마다 찾아오는 최대 난제"},
-    {"c": "ㅎㅅㅂ", "a": ["회식비"], "display": "회식비", "hint": "팀파워 할 때 제일 넉넉했으면 좋겠는 예산"},
-    {"c": "ㄱㅇㅅ", "a": ["계약서", "견적서"], "display": "계약서", "hint": "도장 찍기 전에 꼼꼼히 봐야 하는 문서"},
-    {"c": "ㅇㄹㅂ", "a": ["워라밸"], "display": "워라밸", "hint": "일과 삶의 균형!"},
+    {"c": "ㅅㅍㅇㅅㅇㅋ", "a": ["스페이스워크"], "display": "스페이스워크", "hint": "환호공원 야경 명소"},
+    {"c": "ㅆㅌㄷ", "a": ["쌀통닭"], "display": "쌀통닭", "hint": "지곡 단골 치킨 성지"},
+    {"c": "ㅇㅎ", "a": ["이현"], "display": "이현", "hint": "포스코 본사 탑3 미녀"},
+    {"c": "ㅎㄹㅅㅅ", "a": ["협력상생"], "display": "협력상생", "hint": "오늘 워크숍 주인공"},
+    {"c": "ㅈㅇㅅㅇㅅ", "a": ["작업사양서"], "display": "작업사양서", "hint": "계약 전 필수 문서"},
+    {"c": "ㅎㄹㄱㅇ", "a": ["협력계약"], "display": "협력계약", "hint": "우리 부서 메인 업무"},
+    {"c": "ㅇㄱㅅㅊ", "a": ["원가산출"], "display": "원가산출", "hint": "적정 금액 검토"},
+    {"c": "ㅅㅇㄱㅇ", "a": ["수의계약"], "display": "수의계약", "hint": "단독 업체 체결"},
+    {"c": "ㄱㅈㅇㅊ", "a": ["경쟁입찰"], "display": "경쟁입찰", "hint": "다수 업체 비교 선정"},
+    {"c": "ㅇㅈㅎ", "a": ["이정훈"], "display": "이정훈", "hint": "우리 부서 최고 미남"},
 ]
 
 
@@ -479,6 +479,7 @@ class Room:
     def snapshot(self):
         return {
             "type": "state",
+            "server_now": time.time(),
             "room": self.code,
             "current_game": self.current_game,
             "show_ranking": self.show_ranking,
@@ -624,6 +625,63 @@ async def run_bot_fashion(room: Room):
         pass
 
 
+def all_stop777_done(room: Room) -> bool:
+    if room.current_game != "stop777" or room.game_state.get("phase") != "running":
+        return False
+    active_pids = [
+        pid for pid, p in room.players.items()
+        if p.get("is_bot") or p.get("connected", True)
+    ]
+    if not active_pids:
+        return False
+    results = room.game_state.get("results", {})
+    return all(pid in results for pid in active_pids)
+
+
+async def finish_stop777(room: Room):
+    if room.current_game != "stop777" or room.game_state.get("phase") != "running":
+        return
+    room.game_state["phase"] = "reveal"
+    results = room.game_state.get("results", {})
+    ordered = []
+    for pid in room.players.keys():
+        if pid in results:
+            ordered.append({
+                "id": pid,
+                "time": results[pid]["time"],
+                "diff": results[pid]["diff"],
+                "dnf": False,
+            })
+        else:
+            ordered.append({
+                "id": pid,
+                "time": None,
+                "diff": 99.99,
+                "dnf": True,
+            })
+    ordered.sort(key=lambda x: (-x["diff"], x["id"]))
+    best_first = list(reversed(ordered))
+    awards = [120, 90, 70, 50, 35]
+    awarded = {}
+    for idx, item in enumerate(best_first):
+        pts = 0 if item["dnf"] else (awards[idx] if idx < len(awards) else 20)
+        room.players[item["id"]]["score"] += pts
+        awarded[item["id"]] = pts
+        item["rank"] = idx + 1
+        item["pts"] = pts
+
+    room.game_state["ordered"] = ordered
+    room.game_state["revealed_count"] = 0
+    room.game_state["awarded"] = awarded
+
+    cur_task = asyncio.current_task()
+    for t in list(room.bg_tasks):
+        if t is not cur_task and not t.done():
+            t.cancel()
+    room.bg_tasks = [t for t in room.bg_tasks if t is cur_task and not t.done()]
+    await room.broadcast()
+
+
 async def run_bot_stop777(room: Room, start_ts: float):
     try:
         bot_ids = [pid for pid, p in room.players.items() if p.get("is_bot")]
@@ -639,7 +697,10 @@ async def run_bot_stop777(room: Room, start_ts: float):
                         "time": elapsed,
                         "diff": round(abs(elapsed - 7.77), 2),
                     }
-                    await room.broadcast()
+                    if all_stop777_done(room):
+                        await finish_stop777(room)
+                    else:
+                        await room.broadcast()
         await asyncio.gather(*(single_bot(b) for b in bot_ids))
     except asyncio.CancelledError:
         pass
@@ -1247,39 +1308,7 @@ async def websocket_endpoint(ws: WebSocket):
 
                 elif mtype == "stop777_finish":
                     room.cancel_tasks()
-                    results = room.game_state.get("results", {})
-                    ordered = []
-                    for pid in room.players.keys():
-                        if pid in results:
-                            ordered.append({
-                                "id": pid,
-                                "time": results[pid]["time"],
-                                "diff": results[pid]["diff"],
-                                "dnf": False,
-                            })
-                        else:
-                            ordered.append({
-                                "id": pid,
-                                "time": None,
-                                "diff": 99.99,
-                                "dnf": True,
-                            })
-                    ordered.sort(key=lambda x: (-x["diff"], x["id"]))
-                    best_first = list(reversed(ordered))
-                    awards = [120, 90, 70, 50, 35]
-                    awarded = {}
-                    for idx, item in enumerate(best_first):
-                        pts = 0 if item["dnf"] else (awards[idx] if idx < len(awards) else 20)
-                        room.players[item["id"]]["score"] += pts
-                        awarded[item["id"]] = pts
-                        item["rank"] = idx + 1
-                        item["pts"] = pts
-
-                    room.game_state["phase"] = "reveal"
-                    room.game_state["ordered"] = ordered
-                    room.game_state["revealed_count"] = 0
-                    room.game_state["awarded"] = awarded
-                    await room.broadcast()
+                    await finish_stop777(room)
 
                 elif mtype == "stop777_reveal_next":
                     if room.game_state.get("phase") == "reveal":
@@ -1741,12 +1770,15 @@ async def websocket_endpoint(ws: WebSocket):
                             elapsed = msg.get("elapsed")
                             if elapsed is None:
                                 elapsed = max(0.0, time.time() - room.game_state["start_ts"])
-                            elapsed = round(float(elapsed), 2)
+                            elapsed = round(max(0.0, float(elapsed)), 2)
                             room.game_state["results"][player_id] = {
                                 "time": elapsed,
                                 "diff": round(abs(elapsed - 7.77), 2),
                             }
-                            await room.broadcast()
+                            if all_stop777_done(room):
+                                await finish_stop777(room)
+                            else:
+                                await room.broadcast()
 
                 elif mtype == "bomb_pass":
                     if room.current_game == "bomb" and room.game_state.get("phase") == "running":
@@ -1898,6 +1930,9 @@ async def websocket_endpoint(ws: WebSocket):
                 if player_id in room.players:
                     room.players[player_id]["connected"] = False
                 try:
-                    await room.broadcast()
+                    if all_stop777_done(room):
+                        await finish_stop777(room)
+                    else:
+                        await room.broadcast()
                 except Exception:
                     pass
