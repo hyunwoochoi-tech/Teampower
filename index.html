@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>팀파워 레크레이션 v27 — 3화면 분리 에디션</title>
+<title>팀파워 레크레이션 v28 — 3화면 분리 에디션</title>
 <style>
   :root {
     --bg: #070b18;
@@ -1291,7 +1291,7 @@
 
 <!-- ==================== LANDING (3-SCREEN ENTRY) ==================== -->
 <section id="viewLanding" class="landing">
-  <span class="badge">✨ ON AIR · POSCO TEAM POWER v27</span>
+  <span class="badge">✨ ON AIR · POSCO TEAM POWER v28</span>
   <h1>🏆 팀파워 레크레이션</h1>
   <p>전체화면(공유용) · 사회자 리모컨(비밀번호 보호) · 참여자 모바일 3화면 완전 분리!</p>
   <div class="landing-grid" style="max-width:960px;">
@@ -2598,6 +2598,14 @@ function connectWS(onOpenCb) {
     if (msg.type === "cam_unfreeze") { onReceiveCamUnfreeze(); return; }
     if (msg.type === "cam_clear") { onReceiveCamClear(); return; }
     if (msg.type === "mc_auth_fail") {
+      try {
+        sessionStorage.removeItem("tp_mc_room");
+        sessionStorage.removeItem("tp_mc_pin");
+      } catch (e) {}
+      mcPinSession = null;
+      document.getElementById("viewMc").classList.add("hidden");
+      document.getElementById("viewLanding").classList.add("hidden");
+      document.getElementById("viewMcLogin").classList.remove("hidden");
       showToast(msg.message);
       const pinEl = document.getElementById("mcPinInput");
       if (pinEl) { pinEl.value = ""; pinEl.focus(); }
@@ -2606,9 +2614,18 @@ function connectWS(onOpenCb) {
     if (msg.type === "mc_authed") {
       role = "mc";
       roomCode = msg.room;
+      try {
+        sessionStorage.setItem("tp_mc_room", roomCode);
+        if (mcPinSession) sessionStorage.setItem("tp_mc_pin", mcPinSession);
+        const targetMcUrl = `/?role=mc&room=${roomCode}`;
+        if (location.pathname + location.search !== targetMcUrl) {
+          history.replaceState(null, "", targetMcUrl);
+        }
+      } catch (e) {}
       document.getElementById("viewLanding").classList.add("hidden");
       document.getElementById("viewMcLogin").classList.add("hidden");
       document.getElementById("viewMc").classList.remove("hidden");
+      requestScreenWakeLock();
       showToast("🎛️ 사회자 리모컨 접속 완료!");
       return;
     }
@@ -2623,6 +2640,7 @@ function connectWS(onOpenCb) {
       document.getElementById("viewPlayerStep1").classList.add("hidden");
       document.getElementById("viewPlayerStudio").classList.add("hidden");
       document.getElementById("viewPlayerGame").classList.remove("hidden");
+      requestScreenWakeLock();
       return;
     }
     if (msg.type === "faces_sync") {
@@ -2691,11 +2709,28 @@ function sendWS(obj) {
     roomCode = urlRoom ? urlRoom.toUpperCase() : null;
     document.getElementById("viewLanding").classList.add("hidden");
     document.getElementById("viewDisplay").classList.remove("hidden");
+    requestScreenWakeLock();
     connectWS(() => sendWS(roomCode ? {type: "display_create", room: roomCode} : {type: "display_create"}));
     return;
   }
   if (urlRole === "mc") {
-    showMcLogin(urlRoom ? urlRoom.toUpperCase() : "");
+    const upRoom = urlRoom ? urlRoom.toUpperCase() : "";
+    let savedMcRoom = "", savedMcPin = "";
+    try {
+      savedMcRoom = (sessionStorage.getItem("tp_mc_room") || "").toUpperCase();
+      savedMcPin = sessionStorage.getItem("tp_mc_pin") || "";
+    } catch (e) {}
+    const targetRoom = upRoom || savedMcRoom;
+    if (targetRoom && savedMcPin.length === 4 && (!upRoom || savedMcRoom === upRoom)) {
+      roomCode = targetRoom;
+      mcPinSession = savedMcPin;
+      role = "mc";
+      document.getElementById("viewLanding").classList.add("hidden");
+      document.getElementById("mcRoomInput").value = targetRoom;
+      connectWS(() => sendWS({type: "mc_auth", room: targetRoom, pin: savedMcPin}));
+      return;
+    }
+    showMcLogin(targetRoom);
     return;
   }
 
@@ -2738,6 +2773,7 @@ function startAsDisplay() {
   role = "display";
   document.getElementById("viewLanding").classList.add("hidden");
   document.getElementById("viewDisplay").classList.remove("hidden");
+  requestScreenWakeLock();
   connectWS(() => sendWS({type: "display_create"}));
 }
 
@@ -2757,6 +2793,7 @@ function submitMcLogin() {
   if (pin.length !== 4) { showToast("비밀번호 4자리를 입력해주세요!"); return; }
   roomCode = code;
   mcPinSession = pin;
+  requestScreenWakeLock();
   connectWS(() => sendWS({type: "mc_auth", room: code, pin}));
 }
 
@@ -5932,6 +5969,35 @@ function submitAwardEdit() {
   document.getElementById("mcAwardEditBox").classList.add("hidden");
   showToast("✏️ 상장 문구가 즉시 수정되었습니다!");
 }
+
+
+// ==================== v28 SCREEN WAKE LOCK & AUDIO UNLOCK ====================
+let screenWakeLock = null;
+async function requestScreenWakeLock() {
+  if (!("wakeLock" in navigator) || !navigator.wakeLock) return;
+  if (document.visibilityState !== "visible") return;
+  if (screenWakeLock && !screenWakeLock.released) return;
+  try {
+    screenWakeLock = await navigator.wakeLock.request("screen");
+    screenWakeLock.addEventListener("release", () => { screenWakeLock = null; });
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && role) {
+    requestScreenWakeLock();
+  }
+});
+
+// Ensure Wake Lock & Web Audio are unlocked on first touch/click anywhere
+["pointerdown", "touchstart", "click"].forEach(evtName => {
+  window.addEventListener(evtName, () => {
+    if (role) requestScreenWakeLock();
+    if (audioCtx && audioCtx.state === "suspended") {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+  }, { passive: true });
+});
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

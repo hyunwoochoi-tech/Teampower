@@ -11,7 +11,7 @@ import qrcode.image.svg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.responses import HTMLResponse, Response
 
-app = FastAPI(title="Team Power Recreation Server v27")
+app = FastAPI(title="Team Power Recreation Server v28")
 
 MC_PIN = "5401"
 
@@ -407,6 +407,7 @@ class Room:
         self.show_qr: bool = False
         self.last_cam_img: Optional[str] = None
         self.rush_dirty: bool = False
+        self.rhythm_dirty: bool = False
         self.quizzes: List[dict] = [dict(q) for q in DEFAULT_QUIZZES]
         self.card_quizzes: Dict[str, dict] = {k: dict(v) for k, v in DEFAULT_CARD_QUIZZES.items()}
         self.balances: List[dict] = [dict(b) for b in DEFAULT_BALANCES]
@@ -696,20 +697,28 @@ async def run_rhythm_loop(room: Room, duration: float = 38.0):
     try:
         bot_ids = [pid for pid, p in room.players.items() if p.get("is_bot")]
         start = time.time()
+        next_bot_tick = start + 0.8
         while time.time() - start < duration:
             if room.current_game != "rhythm" or room.game_state.get("phase") != "running":
                 return
-            await asyncio.sleep(0.8)
-            elapsed = time.time() - start
-            for bid in bot_ids:
-                skill = room.game_state["bot_skills"].get(bid, 1.0)
-                inc = int(random.uniform(60, 140) * skill * (1 + elapsed / 40.0))
-                cur = room.game_state["scores"].get(bid, {"score": 0, "combo": 0, "perfect": 0})
-                cur["score"] += inc
-                cur["combo"] = random.randint(3, 25)
-                cur["perfect"] += random.randint(1, 3)
-                room.game_state["scores"][bid] = cur
-            await room.broadcast()
+            await asyncio.sleep(0.25)
+            now = time.time()
+            changed = room.rhythm_dirty
+            room.rhythm_dirty = False
+            if bot_ids and now >= next_bot_tick:
+                next_bot_tick = now + 0.8
+                elapsed = now - start
+                for bid in bot_ids:
+                    skill = room.game_state["bot_skills"].get(bid, 1.0)
+                    inc = int(random.uniform(60, 140) * skill * (1 + elapsed / 40.0))
+                    cur = room.game_state["scores"].get(bid, {"score": 0, "combo": 0, "perfect": 0})
+                    cur["score"] += inc
+                    cur["combo"] = random.randint(3, 25)
+                    cur["perfect"] += random.randint(1, 3)
+                    room.game_state["scores"][bid] = cur
+                changed = True
+            if changed:
+                await room.broadcast()
 
         if room.current_game == "rhythm" and room.game_state.get("phase") == "running":
             await finish_rhythm(room)
@@ -1320,6 +1329,7 @@ async def websocket_endpoint(ws: WebSocket):
 
                 elif mtype == "rhythm_start":
                     room.cancel_tasks()
+                    room.rhythm_dirty = False
                     start_ts = time.time() + 3.0
                     bot_skills = {
                         pid: random.uniform(0.75, 1.35)
@@ -1359,6 +1369,7 @@ async def websocket_endpoint(ws: WebSocket):
                     room.cancel_tasks()
                     if room.game_state.get("phase") == "open":
                         room.game_state["phase"] = "locked"
+                        room.game_state.pop("countdown_end_ts", None)
                         await room.broadcast()
 
                 elif mtype == "toggle_ranking":
@@ -1399,6 +1410,7 @@ async def websocket_endpoint(ws: WebSocket):
                             room.game_state["selected_card"] = card
                             room.game_state["current_q"] = q_obj
                             room.game_state["show_exp_popup"] = False
+                            room.game_state.pop("countdown_end_ts", None)
                             room.game_state["choices"] = {}
                             room.game_state["winners"] = []
                             await room.broadcast()
@@ -1425,6 +1437,7 @@ async def websocket_endpoint(ws: WebSocket):
                     room.game_state["pick_turn"] = next_turn
                     room.game_state["current_picker"] = picker
                     room.game_state["show_exp_popup"] = False
+                    room.game_state.pop("countdown_end_ts", None)
                     room.game_state["choices"] = {}
                     room.game_state["winners"] = []
                     await room.broadcast()
@@ -1441,6 +1454,7 @@ async def websocket_endpoint(ws: WebSocket):
                                 winners.append(pid)
                         room.game_state["phase"] = "revealed"
                         room.game_state["show_exp_popup"] = True
+                        room.game_state.pop("countdown_end_ts", None)
                         room.game_state["winners"] = winners
                         await room.broadcast()
 
@@ -1531,6 +1545,7 @@ async def websocket_endpoint(ws: WebSocket):
                     room.cancel_tasks()
                     if room.game_state.get("phase") == "open":
                         room.game_state["phase"] = "locked"
+                        room.game_state.pop("countdown_end_ts", None)
                         await room.broadcast()
 
                 elif mtype == "balance_reveal":
@@ -1552,6 +1567,7 @@ async def websocket_endpoint(ws: WebSocket):
                         for pid in winners:
                             room.players[pid]["score"] += 50
                         room.game_state["phase"] = "revealed"
+                        room.game_state.pop("countdown_end_ts", None)
                         room.game_state["win_side"] = win_side
                         room.game_state["winners"] = winners
                         await room.broadcast()
@@ -1763,7 +1779,7 @@ async def websocket_endpoint(ws: WebSocket):
                             "combo": int(msg.get("combo", 0)),
                             "perfect": int(msg.get("perfect", 0)),
                         }
-                        await room.broadcast()
+                        room.rhythm_dirty = True
 
                 elif mtype == "quiz_pick_card":
                     if room.current_game == "quiz" and room.game_state.get("phase") == "pick":
@@ -1786,6 +1802,7 @@ async def websocket_endpoint(ws: WebSocket):
                             room.game_state["selected_card"] = card
                             room.game_state["current_q"] = q_obj
                             room.game_state["show_exp_popup"] = False
+                            room.game_state.pop("countdown_end_ts", None)
                             room.game_state["choices"] = {}
                             room.game_state["winners"] = []
                             await room.broadcast()
