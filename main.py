@@ -11,7 +11,7 @@ import qrcode.image.svg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.responses import HTMLResponse, Response
 
-app = FastAPI(title="Team Power Recreation Server v26")
+app = FastAPI(title="Team Power Recreation Server v27")
 
 MC_PIN = "5401"
 
@@ -235,6 +235,164 @@ DEFAULT_CHOSUNGS = [
 ]
 
 
+DEFAULT_AWARDS = [
+    {
+        "rank": "상무님",
+        "name": "이정훈",
+        "title": "최고의 복지·사랑의 큐피드 상",
+        "ment": "귀하는 평소 그룹 내 솔로 후배들의 행복한 인연을 위해 직접 미팅 주선에 나서는 등, 남다른 후배 사랑과 따뜻한 리더십을 보여주셨으므로 이 상을 수여합니다.",
+        "adlib": "비록 아쉽게 다음 기회로 미뤄졌지만, 후배들 짝까지 챙겨주시는 상무님 마음만은 이미 100점입니다!"
+    },
+    {
+        "rank": "부장님",
+        "name": "김강문",
+        "title": "부서 최고 기럭지 상",
+        "ment": "귀하는 세월이 흘러도 변치 않는 훤칠한 피지컬과 든든한 품격으로 부서의 위상을 드높였으므로 이 상을 수여합니다.",
+        "adlib": "180cm에서 살짝 겸손해지신 178cm시지만, 여전히 우리 부서 대표 모델 비율입니다!"
+    },
+    {
+        "rank": "리더님",
+        "name": "곽동원",
+        "title": "감칠맛 동원참치 상",
+        "ment": "귀하는 '동원참치'라는 친근한 애칭처럼 언제 어디서나 부서에 깊은 감칠맛과 든든한 에너지를 불어넣어 주셨으므로 이 상을 수여합니다.",
+        "adlib": "별명은 즉석에서 탄생했지만, 부서에 꼭 필요한 감칠맛 같은 존재라는 건 100% 팩트입니다!"
+    },
+    {
+        "rank": "리더님",
+        "name": "여수민",
+        "title": "배드민턴 스매싱 에이스 상",
+        "ment": "귀하는 치열한 배드민턴 1대1 맞대결에서 당당히 승리를 거머쥐며, 코트 안팎에서 지치지 않는 승부욕과 활기찬 리더십을 보여주셨으므로 이 상을 수여합니다.",
+        "adlib": "서상우 사원과의 1대1 승부 완벽 제압! 다음 도전자도 언제든 환영하신다고 합니다!"
+    },
+    {
+        "rank": "리더님",
+        "name": "김기환",
+        "title": "쌀통닭 상",
+        "ment": "귀하는 2026년 한 해 동안 쌀통닭을 무려 16회 방문함으로써 부서원들과의 원활한 업무 소통과 단합에 크게 힘썼으므로 이 상을 수여합니다.",
+        "adlib": "연간 16회면 거의 한 달에 한 번 이상! 쌀통닭 본사에서 감사패 드려야 할 수준입니다!"
+    },
+    {
+        "rank": "차장님",
+        "name": "김민혁",
+        "title": "타고난 기계체조 밸런스 상",
+        "ment": "귀하는 초등학교 기계체조 선수 출신다운 남다른 운동신경과 완벽한 균형 감각으로 어떤 업무에서도 안정적인 활약을 펼쳤으므로 이 상을 수여합니다.",
+        "adlib": "리듬체조 아니고 기계체조! 유연함과 코어 힘으로 어떤 업무 난관도 완벽하게 착지하십니다!"
+    },
+    {
+        "rank": "차장님",
+        "name": "황석희",
+        "title": "든든한 왕주먹 랄프 상",
+        "ment": "귀하는 부서 내 독보적인 왕주먹 피지컬과 묵직한 존재감으로 팀의 기강과 든든한 방패 역할을 톡톡히 해내셨으므로 이 상을 수여합니다.",
+        "adlib": "차장님 아래로는 다들 알아서 예의 바르게 행동하게 만드는 천연 카리스마의 소유자!"
+    },
+    {
+        "rank": "차장님",
+        "name": "이현",
+        "title": "백세주 앰배서더 상",
+        "ment": "귀하는 회식 자리마다 백세주를 직접 챙겨 오실 만큼 확고한 취향과 풍류로 부서 회식 문화의 품격을 한층 높여주셨으므로 이 상을 수여합니다.",
+        "adlib": "오늘 회식 테이블에도 백세주가 준비되어 있는지 지금 바로 확인해 보겠습니다!"
+    },
+    {
+        "rank": "차장님",
+        "name": "장재승",
+        "title": "협력상생 우사인 볼트 상",
+        "ment": "귀하는 50m 6.5초라는 압도적인 달리기 기록처럼, 어떠한 현안도 빛의 속도와 추진력으로 돌파하며 팀의 속도를 끌어올렸으므로 이 상을 수여합니다.",
+        "adlib": "6.6초가 아니라 6.5초! 0.1초 차이도 놓치지 않는 우리 부서 최강 스프린터입니다!"
+    },
+    {
+        "rank": "과장님",
+        "name": "이남곤",
+        "title": "트렌드세터 얼리어답터 상",
+        "ment": "귀하는 아이폰을 비롯한 최신 IT 기기와 트렌드를 가장 빠르게 섭렵하며 부서의 스마트한 업무 문화 확산에 기여하였으므로 이 상을 수여합니다.",
+        "adlib": "신제품 살 때 고민되면 이남곤 과장님께 여쭤보면 정답이 바로 나옵니다!"
+    },
+    {
+        "rank": "과장님",
+        "name": "이상창",
+        "title": "베트남 쌀국수 마스터 상",
+        "ment": "귀하는 베트남 주재원 출신의 깊은 미식 내공으로 부서원들의 점심 메뉴 선정과 즐거운 식사 소통에 크게 기여하였으므로 이 상을 수여합니다.",
+        "adlib": "다만 최근엔 섹션 점심으로 쌀국수는 잠깐 쉬고 싶어 하시는 눈치니 참고 부탁드립니다!"
+    },
+    {
+        "rank": "과장님",
+        "name": "이효성",
+        "title": "불꽃 열정 보이스 상",
+        "ment": "귀하는 올해 수십 차례의 뜨거운 업무 통화 속에서 일에 대한 남다른 진심과 사이다 같은 추진력을 발휘하여 업무 완수에 기여하였으므로 이 상을 수여합니다.",
+        "adlib": "올해 통화 열정 지수 30회 돌파! 목 관리 잘하실 수 있게 따뜻한 차 한 잔 챙겨드립시다!"
+    },
+    {
+        "rank": "과장님",
+        "name": "조원우",
+        "title": "섬세한 센스 장인 상",
+        "ment": "귀하는 평소 부서원들을 살뜰히 챙기는 섬세한 배려와 탁월한 센스로, 일터 곳곳에 기분 좋은 활력과 품격을 더해 주셨으므로 이 상을 수여합니다.",
+        "adlib": "후판부 출신의 든든함에 섬세한 센스까지 겸비! 디테일이 살아있는 우리 부서 센스 장인입니다!"
+    },
+    {
+        "rank": "대리님",
+        "name": "윤석환",
+        "title": "위험해! 안전지켜! 상",
+        "ment": "귀하는 언제 어디서나 투철한 안전 의식과 철저한 예방 정신으로 '위험해! 안전 지켜!'를 몸소 실천하며, 모두가 안심하고 일할 수 있는 건강한 부서 문화를 만드는 데 크게 기여하였으므로 이 상을 수여합니다.",
+        "adlib": "안전은 아무리 강조해도 지나치지 않다! 업무도 여행도 늘 안전 제일로 챙기는 우리 부서 안전 지킴이입니다!"
+    },
+    {
+        "rank": "사원",
+        "name": "김창근",
+        "title": "포항 핫플 미스터리 인싸 상",
+        "ment": "귀하는 퇴근 후에도 끊이지 않는 유쾌한 목격담과 남다른 친화력으로 부서원들에게 큰 웃음과 활력을 선사하였으므로 이 상을 수여합니다.",
+        "adlib": "본인 공식 입장과 목격자 진술이 살짝 엇갈리지만, 어쨌든 인기 많다는 증거입니다!"
+    },
+    {
+        "rank": "사원",
+        "name": "최현우",
+        "title": "열정 직진 로맨티스트 상",
+        "ment": "귀하는 일할 때는 똑 부러지는 실행력을, 사랑 앞에서는 누구보다 진심으로 직진하는 뜨거운 열정을 보여주며 부서 분위기를 밝게 만들었으므로 이 상을 수여합니다.",
+        "adlib": "일도 사랑도 100% 직진! 오늘 사회까지 완벽하게 진행해 준 우리 부서 만능 열정맨!"
+    },
+    {
+        "rank": "사원",
+        "name": "김창현",
+        "title": "반전 카리스마 원펀치 상",
+        "ment": "귀하는 평소 젠틀한 모습 뒤에 숨겨진 강렬한 반전 에너지와 남다른 존재감으로 부서의 유쾌한 에피소드를 만들어 주었으므로 이 상을 수여합니다.",
+        "adlib": "선배님도 무릎 꿇린 전설의 타격감(?)의 주인공! 앞으로도 업무만 시원하게 격파해 주세요!"
+    },
+    {
+        "rank": "사원",
+        "name": "조민호",
+        "title": "협력상생 찐사랑 충성 상",
+        "ment": "귀하는 올해 My Career 희망 보직에 당당히 현 보직을 기재함으로써 부서에 대한 깊은 애정과 투철한 사명감을 몸소 증명하였으므로 이 상을 수여합니다.",
+        "adlib": "HR이 아니라 현 보직! 팀장님이 가장 흐뭇해하실 부서 애정 만점 모범 사원입니다!"
+    },
+    {
+        "rank": "사원",
+        "name": "김동환",
+        "title": "무제한 통화 프로 소통러 상",
+        "ment": "귀하는 하루 평균 1시간 30분에 달하는 끊임없는 업무 통화로 유관 부서 및 협력사와의 원활한 소통의 가교 역할을 훌륭히 해냈으므로 이 상을 수여합니다.",
+        "adlib": "귀에 전화기 붙어 있는 우리 부서 공식 핫라인! 통화료 무제한 요금제 필수입니다!"
+    },
+    {
+        "rank": "사원",
+        "name": "서상우",
+        "title": "독일 감성 로맨틱 챌린저 상",
+        "ment": "귀하는 독일 교환학생 시절의 낭만적인 스토리와 배드민턴 코트 위 뜨거운 도전 정신으로 부서에 유쾌한 화제를 선사하였으므로 이 상을 수여합니다.",
+        "adlib": "독일에서의 달달한 비하인드 풀버전은 오늘 회식 자리에서 반드시 공개해 주세요!"
+    },
+    {
+        "rank": "사원",
+        "name": "김기용",
+        "title": "최고 인기남 신중 매너 상",
+        "ment": "귀하는 선배들의 열렬한 소개팅 추천이 쏟아지는 높은 인기 속에서도 흔들리지 않는 신중함과 줏대로 부서원들의 부러움을 샀으므로 이 상을 수여합니다.",
+        "adlib": "이제 그만 튕기시고 조만간 좋은 소식 들려주시길 부서 전원 응원합니다!"
+    },
+    {
+        "rank": "사원",
+        "name": "김창훈",
+        "title": "6cm 스타일 패셔니스타 상",
+        "ment": "귀하는 6cm 통굽 구두로 완성한 남다른 비율과 확고한 패션 철학으로 부서의 스타일 지수와 자존감을 한껏 끌어올렸으므로 이 상을 수여합니다.",
+        "adlib": "키높이도 실력이다! 6cm 위에서 바라보는 남다른 시야로 업무도 멀리 내다보는 중!"
+    }
+]
+
+
 class Room:
     def __init__(self, code: str):
         self.code = code
@@ -253,6 +411,7 @@ class Room:
         self.card_quizzes: Dict[str, dict] = {k: dict(v) for k, v in DEFAULT_CARD_QUIZZES.items()}
         self.balances: List[dict] = [dict(b) for b in DEFAULT_BALANCES]
         self.chosungs: List[dict] = [dict(c) for c in DEFAULT_CHOSUNGS]
+        self.awards: List[dict] = [dict(a) for a in DEFAULT_AWARDS]
         self.game_state: dict = {}
         self.bg_tasks: List[asyncio.Task] = []
 
@@ -310,6 +469,12 @@ class Room:
             return q
         return {"q": f"{card_name}님 관련 TMI 문제입니다!", "a": "O", "exp": "정답은 O 입니다!"}
 
+    def faces_payload(self):
+        return {
+            "type": "faces_sync",
+            "faces": [{"id": f["id"], "label": f["label"], "img": f["img"]} for f in self.faces],
+        }
+
     def snapshot(self):
         return {
             "type": "state",
@@ -322,12 +487,13 @@ class Room:
             "studio_count": len(self.lobby_ws),
             "total_connected": len(self.players) + len(self.lobby_ws),
             "players": self.get_public_players(),
-            "faces": [{"id": f["id"], "label": f["label"], "img": f["img"]} for f in self.faces],
+            "face_count": len(self.faces),
             "taken_faces": self.taken_face_ids(),
             "game_state": self.game_state,
-            "quizzes": self.quizzes,
-            "balances": self.balances,
-            "chosungs": self.chosungs,
+            "quizzes": self.quizzes if self.current_game == "quiz" else [],
+            "balances": self.balances if self.current_game == "balance" else [],
+            "chosungs": self.chosungs if self.current_game == "chosung" else [],
+            "awards": self.awards if self.current_game == "awards" else [],
         }
 
     async def send_to_displays(self, payload: dict):
@@ -751,6 +917,7 @@ async def websocket_endpoint(ws: WebSocket):
                 if ws not in room.display_ws:
                     room.display_ws.append(ws)
                 role = "display"
+                await ws.send_text(json.dumps(room.faces_payload(), ensure_ascii=False))
                 await ws.send_text(json.dumps(room.snapshot(), ensure_ascii=False))
                 if room.current_game == "dinner_cam" and room.game_state.get("frozen") and room.last_cam_img:
                     await ws.send_text(json.dumps({
@@ -782,6 +949,7 @@ async def websocket_endpoint(ws: WebSocket):
                 if ws not in room.mc_ws:
                     room.mc_ws.append(ws)
                 await ws.send_text(json.dumps({"type": "mc_authed", "room": code}, ensure_ascii=False))
+                await ws.send_text(json.dumps(room.faces_payload(), ensure_ascii=False))
                 await ws.send_text(json.dumps(room.snapshot(), ensure_ascii=False))
                 continue
 
@@ -794,6 +962,7 @@ async def websocket_endpoint(ws: WebSocket):
                 role = "preview"
                 if ws not in room.lobby_ws:
                     room.lobby_ws.append(ws)
+                await ws.send_text(json.dumps(room.faces_payload(), ensure_ascii=False))
                 await room.broadcast()
                 continue
 
@@ -815,15 +984,20 @@ async def websocket_endpoint(ws: WebSocket):
 
                 room = rooms[code]
                 valid_face_ids = {f["id"] for f in room.faces}
-                if not face_id or face_id not in valid_face_ids:
-                    await ws.send_text(json.dumps({
-                        "type": "error",
-                        "message": "사진 캐릭터를 선택해야 입장할 수 있습니다!"
-                    }, ensure_ascii=False))
-                    await ws.send_text(json.dumps(room.snapshot(), ensure_ascii=False))
-                    continue
-
                 taken = room.taken_face_ids(exclude_pid=req_pid)
+                avail_photo_faces = [f["id"] for f in room.faces if f["id"] not in taken]
+                if not face_id or face_id not in valid_face_ids:
+                    if len(avail_photo_faces) == 0:
+                        face_id = "emoji_fallback"
+                    else:
+                        await ws.send_text(json.dumps({
+                            "type": "error",
+                            "message": "사진 캐릭터를 선택해야 입장할 수 있습니다!"
+                        }, ensure_ascii=False))
+                        await ws.send_text(json.dumps(room.faces_payload(), ensure_ascii=False))
+                        await ws.send_text(json.dumps(room.snapshot(), ensure_ascii=False))
+                        continue
+
                 if face_id in taken:
                     await ws.send_text(json.dumps({
                         "type": "error",
@@ -872,6 +1046,7 @@ async def websocket_endpoint(ws: WebSocket):
 
                 room.player_ws[player_id] = ws
                 await ws.send_text(json.dumps({"type": "joined", "player_id": player_id, "room": code}, ensure_ascii=False))
+                await ws.send_text(json.dumps(room.faces_payload(), ensure_ascii=False))
                 await room.broadcast()
                 if room.current_game == "dinner_cam" and room.game_state.get("frozen") and room.last_cam_img:
                     try:
@@ -901,6 +1076,7 @@ async def websocket_endpoint(ws: WebSocket):
                         if isinstance(img_data, str) and img_data.startswith("data:image/"):
                             fid = f"face_u_{int(time.time()*1000)}_{i}"
                             room.faces.append({"id": fid, "label": f"얼굴 {start_idx + i}", "img": img_data})
+                    await room.broadcast(room.faces_payload())
                     await room.broadcast()
 
                 elif mtype == "add_bot":
@@ -993,6 +1169,8 @@ async def websocket_endpoint(ws: WebSocket):
                         }
                     elif target == "podium":
                         room.game_state = {"revealed": 0}
+                    elif target == "awards":
+                        room.game_state = {"index": -1, "stage": "ready", "awarded_indices": []}
                     elif target == "dinner_cam":
                         room.last_cam_img = None
                         room.game_state = {
@@ -1414,6 +1592,46 @@ async def websocket_endpoint(ws: WebSocket):
                         room.game_state["revealed"] = 3
                         await room.broadcast()
 
+                elif mtype == "awards_select":
+                    if room.current_game == "awards":
+                        idx = int(msg.get("index", -1))
+                        reveal = bool(msg.get("reveal", True))
+                        if idx < 0 or idx >= len(room.awards):
+                            room.game_state["index"] = -1
+                            room.game_state["stage"] = "ready"
+                        else:
+                            room.game_state["index"] = idx
+                            room.game_state["stage"] = "revealed" if reveal else "teaser"
+                            if reveal:
+                                done = room.game_state.get("awarded_indices", [])
+                                if idx not in done:
+                                    done.append(idx)
+                                room.game_state["awarded_indices"] = done
+                        await room.broadcast()
+
+                elif mtype == "awards_reveal":
+                    if room.current_game == "awards":
+                        idx = int(room.game_state.get("index", -1))
+                        if 0 <= idx < len(room.awards):
+                            room.game_state["stage"] = "revealed"
+                            done = room.game_state.get("awarded_indices", [])
+                            if idx not in done:
+                                done.append(idx)
+                            room.game_state["awarded_indices"] = done
+                            await room.broadcast()
+
+                elif mtype == "awards_edit":
+                    if room.current_game == "awards":
+                        idx = int(msg.get("index", -1))
+                        if 0 <= idx < len(room.awards):
+                            t = (msg.get("title") or "").strip()
+                            mt = (msg.get("ment") or "").strip()
+                            if t:
+                                room.awards[idx]["title"] = t[:40]
+                            if mt:
+                                room.awards[idx]["ment"] = mt[:220]
+                            await room.broadcast()
+
                 elif mtype == "trigger_confetti":
                     await room.send_to_displays({"type": "confetti"})
 
@@ -1635,7 +1853,7 @@ async def websocket_endpoint(ws: WebSocket):
 
                 elif mtype == "reaction":
                     emoji = msg.get("emoji", "👏")
-                    if emoji in ("👏", "😂", "🔥", "😱", "💸", "❤️", "🍻", "💘", "🎤", "🕺"):
+                    if emoji in ("👏", "😂", "🔥", "😱", "💸", "❤️", "🍻", "💘", "🎤", "🕺", "🎉", "🏆"):
                         pname = room.players.get(player_id, {}).get("name", "")
                         payload = {"type": "reaction", "emoji": emoji, "name": pname}
                         await room.send_to_displays(payload)

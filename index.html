@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>팀파워 레크레이션 v26 — 3화면 분리 에디션</title>
+<title>팀파워 레크레이션 v27 — 3화면 분리 에디션</title>
 <style>
   :root {
     --bg: #070b18;
@@ -1126,6 +1126,127 @@
     animation: popIn 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
   }
 
+
+  /* v27 TOUCH RESPONSIVENESS & MC 2-ROW TOPBAR & GOLD AWARDS CERTIFICATE */
+  .btn, .huge-action-btn, .react-btn, .quiz-name-card {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .mc-topbar-wrap {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 9px 14px;
+    background: rgba(10, 15, 32, 0.94);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .mc-top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .mc-util-row {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .mc-game-strip {
+    display: flex; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
+    padding-bottom: 2px; scrollbar-width: none;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    padding-top: 6px;
+  }
+  .mc-game-strip::-webkit-scrollbar { display: none; }
+  .mc-game-strip .btn-sm {
+    padding: 6px 10px; font-size: 12px; border-radius: 8px; white-space: nowrap;
+    box-shadow: none; border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(30, 41, 75, 0.55); color: #cbd5e1;
+  }
+  .mc-game-strip .btn-sm.active {
+    background: rgba(59, 130, 246, 0.3);
+    color: #7dd3fc; border-color: rgba(56, 189, 248, 0.65);
+  }
+
+  /* LUXURY GOLD CERTIFICATE (TV DISPLAY) */
+  .cert-stage {
+    position: relative; max-width: 920px; margin: 12px auto 6px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.18) 0%, transparent 55%),
+      linear-gradient(160deg, #1b2444 0%, #0d142c 60%, #171f3c 100%);
+    border: 3px solid #eab308;
+    border-radius: 26px; padding: 34px 40px; text-align: center;
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.65),
+      0 0 46px rgba(234, 179, 8, 0.28),
+      inset 0 0 0 8px rgba(234, 179, 8, 0.12);
+    animation: popIn 0.36s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .cert-inner-border {
+    border: 1.5px solid rgba(253, 224, 71, 0.42);
+    border-radius: 18px; padding: 28px 30px;
+    position: relative;
+  }
+  .cert-header-word {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: 22px;
+    text-indent: 22px; color: #fde047;
+    text-shadow: 0 2px 18px rgba(250, 204, 21, 0.45);
+    margin-bottom: 14px;
+  }
+  .cert-award-ribbon {
+    display: inline-block; padding: 9px 26px; border-radius: 999px;
+    background: linear-gradient(90deg, #ca8a04, #facc15, #ca8a04);
+    color: #1c1000; font-size: clamp(20px, 3vw, 32px); font-weight: 900;
+    box-shadow: 0 6px 22px rgba(250, 204, 21, 0.42);
+    margin-bottom: 18px;
+  }
+  .cert-recipient {
+    font-size: clamp(28px, 4.2vw, 46px); font-weight: 900; color: #ffffff;
+    margin: 6px 0 18px; letter-spacing: -0.5px;
+    text-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+  }
+  .cert-recipient span.rk {
+    font-size: 0.65em; color: #7dd3fc; font-weight: 800; margin-left: 6px;
+  }
+  .cert-ment {
+    font-size: clamp(18px, 2.3vw, 25px); font-weight: 700; line-height: 1.75;
+    color: #f8fafc; max-width: 760px; margin: 0 auto 24px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(253, 224, 71, 0.25);
+    border-radius: 16px; padding: 20px 24px;
+  }
+  .cert-footer {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    flex-wrap: wrap; color: #e2e8f0; font-size: 16px; font-weight: 800;
+  }
+  .cert-stamp {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; border-radius: 8px;
+    border: 2.5px solid #ef4444; color: #ef4444;
+    font-size: 13px; font-weight: 900; line-height: 1.15;
+    transform: rotate(-6deg);
+    background: rgba(239, 68, 68, 0.08);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+  }
+  .cert-teaser-box {
+    padding: 46px 24px; text-align: center;
+  }
+  .cert-teaser-q {
+    font-size: clamp(22px, 3vw, 34px); font-weight: 900; color: #e2e8f0;
+    margin-top: 14px; animation: timerHeartbeat 1.2s ease-in-out infinite;
+  }
+  .mc-award-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px; width: 100%; margin-top: 4px;
+  }
+  .mc-award-btn {
+    padding: 8px 6px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800;
+    background: rgba(30, 41, 75, 0.85); color: #e2e8f0;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+  }
+  .mc-award-btn.active {
+    border-color: #fbbf24; background: rgba(251, 191, 36, 0.22); color: #fef08a;
+  }
+  .mc-award-btn.done {
+    border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); color: #a7f3d0;
+  }
+
 </style>
 </head>
 <body>
@@ -1170,7 +1291,7 @@
 
 <!-- ==================== LANDING (3-SCREEN ENTRY) ==================== -->
 <section id="viewLanding" class="landing">
-  <span class="badge">✨ ON AIR · POSCO TEAM POWER v26</span>
+  <span class="badge">✨ ON AIR · POSCO TEAM POWER v27</span>
   <h1>🏆 팀파워 레크레이션</h1>
   <p>전체화면(공유용) · 사회자 리모컨(비밀번호 보호) · 참여자 모바일 3화면 완전 분리!</p>
   <div class="landing-grid" style="max-width:960px;">
@@ -1206,6 +1327,7 @@
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <span id="dispCurrentGamePill" class="disp-game-pill">🏠 로비 대기 중</span>
       <button id="dispSoundBtn" class="btn btn-secondary btn-sm" onclick="toggleDisplaySound()" title="TV 효과음 켜기/끄기">🔊 사운드 ON</button>
+      <button id="dispFsBtn" class="btn btn-secondary btn-sm" onclick="toggleDisplayFullscreen()" title="브라우저 전체화면 전환">⛶ 전체화면</button>
       <span class="badge" style="font-size:12px;">접속 <b id="dispTopCount">0</b>명 <span id="dispTopStudio" style="color:#fde68a;"></span></span>
     </div>
   </header>
@@ -1370,6 +1492,18 @@
       <div id="dispPodiumRest" style="max-width:520px; margin:0 auto;"></div>
     </div>
 
+    <!-- DISPLAY ALL-MEMBER AWARDS CEREMONY (전원 상장 수여식) -->
+    <div id="dispAwards" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span class="badge" style="background:rgba(251,191,36,0.2); color:#fde68a; border-color:rgba(251,191,36,0.45);">FINALE · 협력상생그룹 전원 시상</span>
+          <h2 style="margin:6px 0 0;">🏅 협력상생 전원 상장 수여식</h2>
+        </div>
+        <span id="dispAwardsProgress" class="badge" style="font-size:13px;">진행 0 / 22명</span>
+      </div>
+      <div id="dispAwardsStage"></div>
+    </div>
+
     <!-- DISPLAY 2부 회식 전광판 캠 (DINNER CAM) -->
     <div id="dispDinnerCam" class="card hidden" style="padding:14px;">
       <div id="dispCamStage" class="jumbotron-stage theme-kiss">
@@ -1424,16 +1558,25 @@
 
 <!-- ==================== SCREEN 2B: MC REMOTE CONSOLE ==================== -->
 <section id="viewMc" class="mc-shell hidden">
-  <header class="host-topbar">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <strong style="font-size:16px; color:#fde68a;">🎛️ 사회자 리모컨</strong>
-      <div class="room-pill">
-        <span style="font-size:11px; color:var(--muted);">방</span>
-        <span id="mcRoomCode" class="room-code-big">----</span>
+  <header class="mc-topbar-wrap">
+    <div class="mc-top-row">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:15.5px; color:#fde68a;">🎛️ 사회자 리모컨</strong>
+        <div class="room-pill">
+          <span style="font-size:11px; color:var(--muted);">방</span>
+          <span id="mcRoomCode" class="room-code-big">----</span>
+        </div>
+        <span id="mcConnStatus" class="badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">연결됨</span>
       </div>
-      <span id="mcConnStatus" class="badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">연결됨</span>
+      <div class="mc-util-row">
+        <button id="mcBtnToggleQr" class="btn btn-secondary btn-sm" onclick="sendWS({type:'toggle_qr'})" title="공유화면에 입장 QR 팝업 띄우기">📱 QR</button>
+        <button id="mcBtnToggleRank" class="btn btn-secondary btn-sm" onclick="sendWS({type:'toggle_ranking'})" title="공유화면에 중간 순위 공개/숨기기">📊 순위</button>
+        <button class="btn btn-pink btn-sm" onclick="sendWS({type:'trigger_confetti'})" title="전체화면에 폭죽 발사">🎉 폭죽</button>
+        <button class="btn btn-amber btn-sm" data-mc-nav="awards" onclick="mcSwitchGame('awards')">🏅 전원상장</button>
+        <button class="btn btn-purple btn-sm" data-mc-nav="dinner_cam" onclick="mcSwitchGame('dinner_cam')">🎥 회식캠</button>
+      </div>
     </div>
-    <nav class="host-nav">
+    <nav class="mc-game-strip">
       <button class="btn btn-secondary btn-sm" data-mc-nav="lobby" onclick="mcSwitchGame('lobby')">🏠 로비</button>
       <button class="btn btn-secondary btn-sm" data-mc-nav="fashion" onclick="mcSwitchGame('fashion')">👗 1.코디</button>
       <button class="btn btn-secondary btn-sm" data-mc-nav="stop777" onclick="mcSwitchGame('stop777')">⏱️ 2.7.77초</button>
@@ -1443,11 +1586,7 @@
       <button class="btn btn-secondary btn-sm" data-mc-nav="balance" onclick="mcSwitchGame('balance')">⚖️ 6.다수결</button>
       <button class="btn btn-secondary btn-sm" data-mc-nav="chosung" onclick="mcSwitchGame('chosung')">⌨️ 7.초성</button>
       <button class="btn btn-secondary btn-sm" data-mc-nav="quiz" onclick="mcSwitchGame('quiz')">❓ 8.협력상생</button>
-      <button class="btn btn-amber btn-sm" data-mc-nav="podium" onclick="mcSwitchGame('podium')">🏆 시상식</button>
-      <button class="btn btn-pink btn-sm" data-mc-nav="dinner_cam" onclick="mcSwitchGame('dinner_cam')">🎥 회식 캠</button>
-      <button id="mcBtnToggleQr" class="btn btn-secondary btn-sm" onclick="sendWS({type:'toggle_qr'})" title="공유화면에 입장 QR 팝업 띄우기">📱 QR</button>
-      <button id="mcBtnToggleRank" class="btn btn-secondary btn-sm" onclick="sendWS({type:'toggle_ranking'})" title="공유화면에 중간 순위 공개/숨기기">📊 순위 공개</button>
-      <button class="btn btn-pink btn-sm" onclick="sendWS({type:'trigger_confetti'})" title="전체화면에 폭죽 발사">🎉 폭죽</button>
+      <button class="btn btn-amber btn-sm" data-mc-nav="podium" onclick="mcSwitchGame('podium')">🏆 게임시상식</button>
     </nav>
   </header>
 
@@ -1513,6 +1652,24 @@
               <button class="btn btn-green btn-sm" onclick="submitNewQuiz()">저장</button>
             </div>
           </div>
+        </div>
+
+        <!-- AWARDS TOOLS (MC ONLY) -->
+        <div id="mcAwardsTools" class="hidden" style="border-top:1px solid var(--border); padding-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:13px; font-weight:800; color:#fde68a;">🏅 부서원 22명 전원 상장 목록 (탭하면 즉시 TV 송출)</span>
+            <button class="btn btn-secondary btn-sm" onclick="toggleAwardEditBox()">✏️ 현재 상장 문구 수정</button>
+          </div>
+          <div id="mcAwardEditBox" class="hidden" style="background:var(--panel2); padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid rgba(251,191,36,0.45);">
+            <div style="font-size:12.5px; font-weight:800; color:#fde68a; margin-bottom:6px;">✏️ 선택된 수상자 문구 즉석 수정</div>
+            <input id="editAwardTitle" class="input-field" style="margin-bottom:8px; padding:10px;" placeholder="수상명" />
+            <textarea id="editAwardMent" class="input-field" rows="3" style="margin-bottom:8px; font-size:13px;" placeholder="상장 멘트"></textarea>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-green btn-sm" onclick="submitAwardEdit()">💾 수정 반영</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleAwardEditBox()">닫기</button>
+            </div>
+          </div>
+          <div id="mcAwardGrid" class="mc-award-grid"></div>
         </div>
 
         <!-- DINNER CAM TOOLS (MC ONLY) -->
@@ -1693,7 +1850,7 @@
   <div id="pStop777" class="card hidden" style="text-align:center;">
     <span class="badge">GAME 2 · 7.77초 블라인드 스탑</span>
     <div id="pStopTimer" class="big-timer" style="font-size:64px; margin:14px 0;">7.77</div>
-    <button id="pStopBtn" class="btn btn-red huge-action-btn" disabled onclick="playerPressStop777()">
+    <button id="pStopBtn" class="btn btn-red huge-action-btn" disabled onpointerdown="if(!this.disabled){event.preventDefault(); playerPressStop777();}">
       <span>✋ STOP!</span>
       <span style="font-size:15px; font-weight:600; opacity:0.9;">7.77초에 맞춰 누르세요</span>
     </button>
@@ -1703,9 +1860,9 @@
 
   <!-- Player Game 3: Bomb (with Live Holder Spectator View) -->
   <div id="pBomb" class="card hidden" style="text-align:center;">
-    <span class="badge">GAME 3 · 계약 돌리기</span>
+    <span class="badge">GAME 4 · 더블 계약 돌리기</span>
     <div id="pBombStatus" style="margin:12px 0; font-size:18px; font-weight:900;">대기 중...</div>
-    <button id="pBombPassBtn" class="btn btn-red huge-action-btn hidden" onclick="playerPassBomb()">
+    <button id="pBombPassBtn" class="btn btn-red huge-action-btn hidden" onpointerdown="if(!this.disabled){event.preventDefault(); playerPassBomb();}">
       <span id="pBombDocIcon" style="font-size:46px;">📄</span>
       <span id="pBombPassText">계약서 넘기기!</span>
       <span style="font-size:14px; opacity:0.9;">터지기 전에 빨리 탭하세요!</span>
@@ -1770,7 +1927,7 @@
     </div>
     <div id="pRushLight" class="rush-banner green" style="font-size:17px; padding:9px; margin:0 0 10px;">🟢 대기 중...</div>
     <canvas id="playerRushCanvas" width="380" height="340" style="width:100%; max-width:420px; height:auto; border-radius:16px; border:1.5px solid rgba(56,189,248,0.38); background:#0b1224; display:block; margin:0 auto 10px;"></canvas>
-    <button id="pRushBtn" class="btn btn-green huge-action-btn" style="min-height:108px; font-size:23px;" disabled onclick="playerTapRush()">
+    <button id="pRushBtn" class="btn btn-green huge-action-btn" style="min-height:108px; font-size:23px;" disabled onpointerdown="if(!this.disabled){event.preventDefault(); playerTapRush();}">
       <span style="font-size:32px;">🏃‍♂️💨</span>
       <span>칼퇴 질주! (광클 연타)</span>
     </button>
@@ -1814,6 +1971,17 @@
     <h2 style="margin:6px 0;">최종 순위 발표!</h2>
     <div id="pPodiumMyRank" style="font-size:16px; font-weight:900; color:var(--accent); margin-bottom:12px;"></div>
     <div id="pPodiumTop3" class="live-hud"></div>
+  </div>
+
+  <!-- Player Awards Ceremony -->
+  <div id="pAwards" class="card hidden" style="text-align:center; padding:18px 14px;">
+    <span class="badge" style="background:rgba(251,191,36,0.2); color:#fde68a; border-color:rgba(251,191,36,0.45);">🏅 협력상생 전원 상장 수여식</span>
+    <div id="pAwardsBody" style="margin:12px 0;"></div>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px;">
+      <button class="btn btn-amber btn-sm" style="padding:11px 6px; font-size:14px;" onclick="sendReaction('👏')">👏 축하!</button>
+      <button class="btn btn-pink btn-sm" style="padding:11px 6px; font-size:14px;" onclick="sendReaction('🎉')">🎉 최고!</button>
+      <button class="btn btn-purple btn-sm" style="padding:11px 6px; font-size:14px;" onclick="sendReaction('😂')">😂 빵터짐</button>
+    </div>
   </div>
 
   <!-- Player Dinner Cam (2부 회식 전광판 관전 + 리액션) -->
@@ -1906,6 +2074,7 @@ const GAME_LABELS = {
   chosung: "⌨️ GAME 7 · 선착순 초성 퀴즈",
   quiz: "❓ GAME 8 · 협력상생을 맞혀봐!",
   podium: "🏆 팀파워 최종 시상식",
+  awards: "🏅 협력상생 전원 상장 수여식",
   dinner_cam: "🎥 2부 · 회식 전광판 캠",
 };
 
@@ -1915,6 +2084,7 @@ let roomCode = null;
 let mcPinSession = null;
 let myPlayerId = null;
 let appState = null;
+let facesList = [];
 let facesMap = {};
 let pingInterval = null;
 let stop777Raf = null;
@@ -2455,12 +2625,31 @@ function connectWS(onOpenCb) {
       document.getElementById("viewPlayerGame").classList.remove("hidden");
       return;
     }
+    if (msg.type === "faces_sync") {
+      facesList = msg.faces || [];
+      facesMap = {};
+      facesList.forEach(f => { facesMap[f.id] = f.img; });
+      if (role === "preview" && appState) renderStudio(appState);
+      if (role === "display" && appState) renderDisplay(appState);
+      if (role === "mc" && appState) renderMc(appState);
+      if (role === "player" && appState) renderPlayer(appState);
+      return;
+    }
     if (msg.type === "state") {
       appState = msg;
       roomCode = msg.room;
-      facesMap = {};
-      (msg.faces || []).forEach(f => { facesMap[f.id] = f.img; });
-      if (role === "display") renderDisplay(msg);
+      if (Array.isArray(msg.faces)) {
+        facesList = msg.faces;
+        facesMap = {};
+        facesList.forEach(f => { facesMap[f.id] = f.img; });
+      }
+      if (role === "display") {
+        const targetUrl = `/?role=display&room=${msg.room}`;
+        if (location.pathname + location.search !== targetUrl) {
+          try { history.replaceState(null, "", targetUrl); } catch (e) {}
+        }
+        renderDisplay(msg);
+      }
       if (role === "mc") renderMc(msg);
       if (role === "preview") renderStudio(msg);
       if (role === "player") renderPlayer(msg);
@@ -2497,6 +2686,14 @@ function sendWS(obj) {
   const urlRole = (params.get("role") || "").toLowerCase();
   const urlRoom = params.get("room");
 
+  if (urlRole === "display") {
+    role = "display";
+    roomCode = urlRoom ? urlRoom.toUpperCase() : null;
+    document.getElementById("viewLanding").classList.add("hidden");
+    document.getElementById("viewDisplay").classList.remove("hidden");
+    connectWS(() => sendWS(roomCode ? {type: "display_create", room: roomCode} : {type: "display_create"}));
+    return;
+  }
   if (urlRole === "mc") {
     showMcLogin(urlRoom ? urlRoom.toUpperCase() : "");
     return;
@@ -2607,16 +2804,17 @@ function renderStudio(st) {
   if (scBadge) scBadge.textContent = `접속 ${tc}명 (완료 ${pc} · 코디 중 ${sc})`;
   const myCurrentFace = myPlayerId && st.players.find(p => p.id === myPlayerId)?.face_id;
 
+  const activeFaces = (st.faces && st.faces.length) ? st.faces : facesList;
+  const availFaces = activeFaces.filter(f => !taken[f.id] || f.id === myCurrentFace);
   if (!draft.face_id || draft.face_id === "emoji_fallback" || (taken[draft.face_id] && draft.face_id !== myCurrentFace)) {
-    const avail = (st.faces || []).find(f => !taken[f.id] || f.id === myCurrentFace);
-    draft.face_id = avail ? avail.id : null;
+    draft.face_id = availFaces.length ? availFaces[0].id : (activeFaces.length ? "emoji_fallback" : null);
   }
 
   document.getElementById("studioStickmanPreview").innerHTML = renderStickmanSVG(draft, 126, true);
   updateDraftName(draft.name);
 
   const fGrid = document.getElementById("studioFaceGrid");
-  const faceHtml = (st.faces || []).map(f => {
+  const faceHtml = activeFaces.map(f => {
     const isTakenByOther = taken[f.id] && f.id !== myCurrentFace;
     const isSel = draft.face_id === f.id;
     return `
@@ -2653,7 +2851,13 @@ function pickDraft(key, val) {
 
 function finalizePlayerJoin() {
   if (!draft.name) { showToast("아바타 설명(익명 캐릭터 이름)을 입력해주세요!"); document.getElementById("studioConceptInput").focus(); return; }
-  if (!draft.face_id || draft.face_id === "emoji_fallback") { showToast("사진 캐릭터를 선택해주세요! (모두 품절이면 사회자에게 사진 추가를 요청하세요)"); return; }
+  const _takenNow = (appState && appState.taken_faces) || {};
+  const _myCurFace = myPlayerId && appState && (appState.players || []).find(p => p.id === myPlayerId)?.face_id;
+  const _hasAvailPhoto = facesList.some(f => !_takenNow[f.id] || f.id === _myCurFace);
+  if ((!draft.face_id || draft.face_id === "emoji_fallback") && _hasAvailPhoto) {
+    showToast("사진 캐릭터를 선택해주세요!");
+    return;
+  }
   const savedRoom = localStorage.getItem("tp_room");
   const savedPid = myPlayerId || (savedRoom === roomCode ? localStorage.getItem("tp_pid") : null);
   sendWS({
@@ -2698,7 +2902,7 @@ function renderDisplay(st) {
   document.getElementById("dispTotalConn").textContent = totalConn;
   document.getElementById("dispStudioCount").textContent = studioCnt;
   document.getElementById("dispPlayerCount").textContent = players.length;
-  document.getElementById("dispFaceCount").textContent = (st.faces || []).length;
+  document.getElementById("dispFaceCount").textContent = st.face_count !== undefined ? st.face_count : facesList.length;
   document.getElementById("dispCurrentGamePill").textContent = GAME_LABELS[st.current_game] || "⚡ 팀파워 LIVE";
 
   const playerUrl = `${location.origin}/?room=${st.room}`;
@@ -2733,7 +2937,7 @@ function renderDisplay(st) {
   const map = {
     lobby: "dispLobby", fashion: "dispFashion", stop777: "dispStop777",
     rush: "dispRush", bomb: "dispBomb", rhythm: "dispRhythm",
-    balance: "dispBalance", chosung: "dispChosung", quiz: "dispQuiz", podium: "dispPodium", dinner_cam: "dispDinnerCam",
+    balance: "dispBalance", chosung: "dispChosung", quiz: "dispQuiz", podium: "dispPodium", awards: "dispAwards", dinner_cam: "dispDinnerCam",
   };
   Object.entries(map).forEach(([k, id]) => {
     document.getElementById(id).classList.toggle("hidden", st.current_game !== k);
@@ -2762,6 +2966,7 @@ function renderDisplay(st) {
   if (st.current_game === "quiz") renderDispQuiz(st);
   else { const qov = document.getElementById("dispQuizExpOverlay"); if (qov) qov.classList.add("hidden"); }
   if (st.current_game === "podium") renderDispPodium(st);
+  if (st.current_game === "awards") renderDispAwards(st);
   if (st.current_game === "dinner_cam") renderDispDinnerCam(st);
   else stopDispCamCountdown();
 }
@@ -3847,6 +4052,7 @@ function renderMc(st) {
   document.getElementById("mcLobbyTools").classList.toggle("hidden", cur !== "lobby");
   document.getElementById("mcBalanceTools").classList.toggle("hidden", cur !== "balance");
   document.getElementById("mcQuizTools").classList.toggle("hidden", cur !== "quiz");
+  document.getElementById("mcAwardsTools").classList.toggle("hidden", cur !== "awards");
   document.getElementById("mcDinnerCamTools").classList.toggle("hidden", cur !== "dinner_cam");
   if (cur !== "dinner_cam" && mcCamStream) stopMcCamera();
 
@@ -3859,7 +4065,7 @@ function renderMc(st) {
   titleEl.textContent = GAME_LABELS[cur] || cur;
 
   if (cur === "lobby") {
-    const sc = st.studio_count || 0, tc = st.total_connected !== undefined ? st.total_connected : (players.length + sc); telEl.innerHTML = `총 접속자: <b style="color:var(--gold);">${tc}명</b> (입장 완료 <b>${players.length}명</b> · 아바타 코디 중 <b style="color:#7dd3fc;">${sc}명</b>)<br/>등록된 얼굴 사진: <b>${(st.faces||[]).length}장</b> · 모두 입장했으면 1번 게임으로 넘어가세요!`;
+    const sc = st.studio_count || 0, tc = st.total_connected !== undefined ? st.total_connected : (players.length + sc); telEl.innerHTML = `총 접속자: <b style="color:var(--gold);">${tc}명</b> (입장 완료 <b>${players.length}명</b> · 아바타 코디 중 <b style="color:#7dd3fc;">${sc}명</b>)<br/>등록된 얼굴 사진: <b>${st.face_count !== undefined ? st.face_count : facesList.length}장</b> · 모두 입장했으면 1번 게임으로 넘어가세요!`;
     btnsEl.innerHTML = `<button class="btn btn-green btn-next-pulse" onclick="mcSwitchGame('fashion')">▶ 1. 베스트 코디 투표로 이동</button>`;
   } else if (cur === "fashion") {
     const voted = Object.keys(gs.votes || {}).length;
@@ -4014,7 +4220,48 @@ function renderMc(st) {
     if (rev === 0) btnsEl.innerHTML = `<button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'podium_reveal_next'})">🥉 3등 공개하기</button><button class="btn btn-secondary" onclick="sendWS({type:'podium_reveal_all'})">한 번에 공개</button>`;
     else if (rev === 1) btnsEl.innerHTML = `<button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'podium_reveal_next'})">🥈 2등 공개하기</button><button class="btn btn-secondary" onclick="sendWS({type:'podium_reveal_all'})">한 번에 공개</button>`;
     else if (rev === 2) btnsEl.innerHTML = `<button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'podium_reveal_next'})">👑 1등 우승자 공개!!</button>`;
-    else btnsEl.innerHTML = `<button class="btn btn-pink" onclick="sendWS({type:'trigger_confetti'})">🎉 축하 폭죽 한 번 더!</button><button class="btn btn-purple" onclick="mcSwitchGame('dinner_cam')">🎥 2부 회식 전광판 캠 열기</button>`;
+    else btnsEl.innerHTML = `<button class="btn btn-pink" onclick="sendWS({type:'trigger_confetti'})">🎉 축하 폭죽 한 번 더!</button><button class="btn btn-amber btn-next-pulse" onclick="mcSwitchGame('awards')">🏅 전원 상장 수여식으로!</button><button class="btn btn-purple" onclick="mcSwitchGame('dinner_cam')">🎥 2부 회식 캠</button>`;
+  } else if (cur === "awards") {
+    const list = st.awards || [];
+    const idx = gs.index !== undefined ? gs.index : -1;
+    const stage = gs.stage || "ready";
+    const done = gs.awarded_indices || [];
+    const curAw = (idx >= 0 && idx < list.length) ? list[idx] : null;
+    const nextIdx = (idx + 1 < list.length) ? idx + 1 : 0;
+    const prevIdx = (idx > 0) ? idx - 1 : 0;
+
+    if (!curAw) {
+      telEl.innerHTML = `<b>🏅 협력상생그룹 전원 상장 수여식 (총 ${list.length}명)</b><br/>아래 명단에서 수상자를 누르거나 <b>[▶ 첫 번째 시상 시작]</b>을 눌러주세요!`;
+      btnsEl.innerHTML = `
+        <button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'awards_select', index:0, reveal:true})">▶ 1번부터 바로 시상 시작!</button>
+        <button class="btn btn-purple" onclick="sendWS({type:'awards_select', index:0, reveal:false})">🥁 1번 수상명만 먼저 띄우기</button>
+      `;
+    } else {
+      telEl.innerHTML = `<b>[${idx + 1} / ${list.length}] ${escapeHtml(curAw.name)} ${escapeHtml(curAw.rank)} · <span style="color:#fde047;">${escapeHtml(curAw.title)}</span></b> (${stage === 'teaser' ? '🥁 수상명 예고 중' : '✨ 상장 공개 중'})<br/>` +
+        `<span style="font-size:13px; color:#e2e8f0;">📜 ${escapeHtml(curAw.ment)}</span><br/>` +
+        `<span style="font-size:12.5px; color:#7dd3fc;">🎤 <b>현장 애드리브 팁:</b> ${escapeHtml(curAw.adlib || '')}</span>`;
+      if (stage === "teaser") {
+        btnsEl.innerHTML = `
+          <button class="btn btn-amber btn-next-pulse" onclick="sendWS({type:'awards_reveal'})">👑 주인공 공개 & 축하 폭죽!</button>
+          <button class="btn btn-secondary" onclick="sendWS({type:'awards_select', index:${prevIdx}, reveal:true})">◀ 이전 분</button>
+        `;
+      } else {
+        btnsEl.innerHTML = `
+          <button class="btn btn-secondary" ${idx <= 0 ? 'disabled' : ''} onclick="sendWS({type:'awards_select', index:${prevIdx}, reveal:true})">◀ 이전 분</button>
+          <button class="btn btn-green btn-next-pulse" onclick="sendWS({type:'awards_select', index:${nextIdx}, reveal:true})">▶ 다음 분 바로 공개 (${idx + 1 < list.length ? escapeHtml(list[nextIdx].name) : '처음으로'})</button>
+          <button class="btn btn-purple" onclick="sendWS({type:'awards_select', index:${nextIdx}, reveal:false})">🥁 다음 분 수상명만 먼저</button>
+          <button class="btn btn-pink" onclick="sendWS({type:'trigger_confetti'})">🎉 폭죽</button>
+        `;
+      }
+    }
+    const gridEl = document.getElementById("mcAwardGrid");
+    if (gridEl) {
+      gridEl.innerHTML = list.map((a, i) => {
+        const isAct = i === idx;
+        const isDone = done.includes(i);
+        return `<button class="mc-award-btn ${isAct?'active':(isDone?'done':'')}" onclick="sendWS({type:'awards_select', index:${i}, reveal:true})">${isDone?'✅ ':''}${i+1}. ${escapeHtml(a.name)}<div style="font-size:10px; font-weight:700; opacity:0.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(a.title)}</div></button>`;
+      }).join("");
+    }
   } else if (cur === "dinner_cam") {
     const tInfo = CAM_THEMES[gs.theme || "kiss"] || CAM_THEMES.kiss;
     const statusTxt = gs.frozen ? "📸 화면 고정됨 (레전드 박제 중!)" : (mcCamStreaming ? "🔴 실시간 라이브 송출 중!" : "⏸️ 카메라 대기 중");
@@ -4159,7 +4406,7 @@ function renderPlayer(st) {
   const map = {
     lobby: "pLobby", fashion: "pFashion", stop777: "pStop777",
     rush: "pRush", bomb: "pBomb", rhythm: "pRhythm",
-    balance: "pBalance", chosung: "pChosung", quiz: "pQuiz", podium: "pPodium", dinner_cam: "pDinnerCam",
+    balance: "pBalance", chosung: "pChosung", quiz: "pQuiz", podium: "pPodium", awards: "pAwards", dinner_cam: "pDinnerCam",
   };
   Object.entries(map).forEach(([k, id]) => {
     document.getElementById(id).classList.toggle("hidden", st.current_game !== k);
@@ -4179,6 +4426,7 @@ function renderPlayer(st) {
   if (st.current_game === "rhythm") renderPlayerRhythm(st);
   if (st.current_game === "quiz") renderPlayerQuiz(st);
   if (st.current_game === "podium") renderPlayerPodium(st, myIdx);
+  if (st.current_game === "awards") renderPlayerAwards(st);
   if (st.current_game === "dinner_cam") renderPlayerDinnerCam(st);
 }
 
@@ -5537,6 +5785,152 @@ function mcDownloadGallery(idx) {
   a.href = it.img;
   a.download = `teampower_cam_${idx + 1}.jpg`;
   a.click();
+}
+
+
+// ==================== v27 FULLSCREEN & ALL-MEMBER AWARDS CEREMONY ====================
+function toggleDisplayFullscreen() {
+  const doc = document;
+  const el = document.documentElement;
+  if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) req.call(el).catch(() => {});
+  } else {
+    const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+    if (ex) ex.call(doc).catch(() => {});
+  }
+}
+document.addEventListener("fullscreenchange", () => {
+  const btn = document.getElementById("dispFsBtn");
+  if (btn) btn.textContent = document.fullscreenElement ? "✕ 전체화면 종료" : "⛶ 전체화면";
+});
+
+let lastAwardStageKey = "";
+function renderDispAwards(st) {
+  const gs = st.game_state || {};
+  const list = st.awards || [];
+  const idx = gs.index !== undefined ? gs.index : -1;
+  const stage = gs.stage || "ready";
+  const done = gs.awarded_indices || [];
+  const stageEl = document.getElementById("dispAwardsStage");
+  const progEl = document.getElementById("dispAwardsProgress");
+  if (progEl) progEl.textContent = `시상 완료 ${done.length} / ${list.length}명`;
+  if (!stageEl) return;
+
+  if (idx < 0 || idx >= list.length || stage === "ready") {
+    lastAwardStageKey = "";
+    stageEl.innerHTML = `
+      <div class="cert-stage">
+        <div class="cert-inner-border" style="padding:48px 24px;">
+          <div style="font-size:66px; margin-bottom:10px;">🏆✨</div>
+          <div class="cert-header-word" style="letter-spacing:8px; text-indent:8px; font-size:clamp(26px,4vw,42px);">협력상생 전원 상장 수여식</div>
+          <div style="font-size:clamp(17px,2.2vw,24px); font-weight:800; color:#e2e8f0; margin-top:10px;">
+            올 한 해 함께 달려온 부서원 <b>${list.length}명 전원</b>에게 드리는 특별한 상장!
+          </div>
+          <div style="font-size:15px; color:#94a3b8; margin-top:12px;">곧 한 분씩 호명됩니다. 큰 박수 준비해 주세요! 👏</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const aw = list[idx];
+  const key = `${idx}_${stage}_${aw.title}_${aw.ment}`;
+  if (stage === "teaser") {
+    if (lastAwardStageKey !== key) {
+      lastAwardStageKey = key;
+      playDrumroll();
+    }
+    stageEl.innerHTML = `
+      <div class="cert-stage">
+        <div class="cert-inner-border cert-teaser-box">
+          <div style="font-size:15px; font-weight:900; color:#7dd3fc; margin-bottom:14px;">🥁 다음 시상 부문 (${idx + 1} / ${list.length})</div>
+          <div class="cert-award-ribbon">🏅 ${escapeHtml(aw.title)}</div>
+          <div class="cert-teaser-q">과연 이 상의 주인공은 누구일까요?! 👀✨</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (lastAwardStageKey !== key) {
+    lastAwardStageKey = key;
+    fireConfetti(true);
+  }
+  stageEl.innerHTML = `
+    <div class="cert-stage">
+      <div class="cert-inner-border">
+        <div class="cert-header-word">상 장</div>
+        <div class="cert-award-ribbon">🏅 ${escapeHtml(aw.title)}</div>
+        <div class="cert-recipient">${escapeHtml(aw.name)}<span class="rk">${escapeHtml(aw.rank)}</span></div>
+        <div class="cert-ment">${escapeHtml(aw.ment)}</div>
+        <div class="cert-footer">
+          <span>2026년 11월 · 포스코 노무협력실 협력상생그룹 일동</span>
+          <span class="cert-stamp">협력<br/>상생</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlayerAwards(st) {
+  const gs = st.game_state || {};
+  const list = st.awards || [];
+  const idx = gs.index !== undefined ? gs.index : -1;
+  const stage = gs.stage || "ready";
+  const body = document.getElementById("pAwardsBody");
+  if (!body) return;
+
+  if (idx < 0 || idx >= list.length || stage === "ready") {
+    body.innerHTML = `<div style="font-size:44px; margin:10px 0;">🏆</div><div style="font-size:16px; font-weight:900;">전원 상장 수여식 대기 중!</div><div style="font-size:13px; color:var(--muted); margin-top:4px;">TV 화면을 주목하고 아래 버튼으로 아낌없이 박수를 보내주세요 👏</div>`;
+    return;
+  }
+  const aw = list[idx];
+  if (stage === "teaser") {
+    body.innerHTML = `
+      <div style="font-size:12px; color:#7dd3fc; font-weight:800; margin-bottom:6px;">🥁 두구두구... 다음 시상은?!</div>
+      <div style="display:inline-block; padding:8px 18px; border-radius:999px; background:linear-gradient(90deg,#ca8a04,#facc15); color:#1c1000; font-size:18px; font-weight:900; margin-bottom:10px;">🏅 ${escapeHtml(aw.title)}</div>
+      <div style="font-size:15px; font-weight:800; color:#fde68a;">과연 주인공은 누구일까요?! 👀</div>
+    `;
+    return;
+  }
+  body.innerHTML = `
+    <div style="background:linear-gradient(160deg,rgba(251,191,36,0.16),rgba(15,23,42,0.92)); border:1.5px solid #eab308; border-radius:18px; padding:16px 14px;">
+      <div style="font-size:13px; font-weight:900; color:#fde047; letter-spacing:4px; margin-bottom:6px;">상 장</div>
+      <div style="display:inline-block; padding:5px 14px; border-radius:999px; background:#facc15; color:#1c1000; font-size:15px; font-weight:900; margin-bottom:8px;">🏅 ${escapeHtml(aw.title)}</div>
+      <div style="font-size:22px; font-weight:900; color:#fff; margin-bottom:10px;">${escapeHtml(aw.name)} <span style="font-size:14px; color:#7dd3fc;">${escapeHtml(aw.rank)}</span></div>
+      <div style="font-size:13.5px; line-height:1.6; color:#f1f5f9; text-align:left; background:rgba(255,255,255,0.05); padding:11px 12px; border-radius:12px;">${escapeHtml(aw.ment)}</div>
+    </div>
+  `;
+}
+
+function toggleAwardEditBox() {
+  const box = document.getElementById("mcAwardEditBox");
+  if (!box) return;
+  const gs = (appState && appState.game_state) || {};
+  const list = (appState && appState.awards) || [];
+  const idx = gs.index !== undefined ? gs.index : -1;
+  if (idx < 0 || idx >= list.length) {
+    showToast("먼저 아래 명단에서 수정할 수상자를 선택해주세요!");
+    return;
+  }
+  box.classList.toggle("hidden");
+  if (!box.classList.contains("hidden")) {
+    document.getElementById("editAwardTitle").value = list[idx].title || "";
+    document.getElementById("editAwardMent").value = list[idx].ment || "";
+  }
+}
+
+function submitAwardEdit() {
+  const gs = (appState && appState.game_state) || {};
+  const idx = gs.index !== undefined ? gs.index : -1;
+  if (idx < 0) return;
+  const title = document.getElementById("editAwardTitle").value.trim();
+  const ment = document.getElementById("editAwardMent").value.trim();
+  if (!title || !ment) { showToast("수상명과 멘트를 모두 입력해주세요!"); return; }
+  sendWS({type: "awards_edit", index: idx, title, ment});
+  document.getElementById("mcAwardEditBox").classList.add("hidden");
+  showToast("✏️ 상장 문구가 즉시 수정되었습니다!");
 }
 
 function escapeHtml(s) {
